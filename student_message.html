@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Message Center</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      /* Keep all your existing CSS */
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      :root {
+        --primary-dark: #0a192f;
+        --secondary-dark: #122240;
+        --primary-light: #e6f7ff;
+        --accent-blue: #4facfe;
+        --accent-dark-blue: #1a56db;
+        --accent-navy: #0a4299;
+        --text-light: #a4cafe;
+        --card-bg: rgba(13, 33, 65, 0.7);
+        --card-border: rgba(255, 255, 255, 0.1);
+      }
+
+      body {
+        background: linear-gradient(
+          135deg,
+          var(--primary-dark) 0%,
+          var(--secondary-dark) 100%
+        );
+        min-height: 100vh;
+        padding: 20px;
+        color: #fff;
+        transition: all 0.3s ease;
+      }
+
+      body.light-mode {
+        --primary-dark: #e6f7ff;
+        --secondary-dark: #c3e6fc;
+        --primary-light: #0a192f;
+        --accent-blue: #1a56db;
+        --accent-dark-blue: #4facfe;
+        --accent-navy: #0a4299;
+        --text-light: #2c5282;
+        --card-bg: rgba(255, 255, 255, 0.9);
+        --card-border: rgba(0, 0, 0, 0.1);
+        background: linear-gradient(135deg, #e6f7ff 0%, #c3e6fc 100%);
+        color: #0a192f;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      /* Header */
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid rgba(79, 172, 254, 0.3);
+      }
+
+      .header h1 {
+        font-size: 32px;
+        background: linear-gradient(
+          to right,
+          var(--primary-light),
+          var(--accent-blue)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .back-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        background: var(--card-bg);
+        color: var(--accent-blue);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .back-btn:hover {
+        background: rgba(79, 172, 254, 0.2);
+      }
+      /* Tabs */
+
+      .tabs {
+        display: flex;
+        background: rgba(10, 25, 47, 0.8);
+        border-radius: 12px;
+        padding: 5px;
+        margin-bottom: 25px;
+      }
+
+      .tab {
+        flex: 1;
+        text-align: center;
+        padding: 15px;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+      }
+
+      .tab.active {
+        background: linear-gradient(
+          135deg,
+          var(--accent-dark-blue) 0%,
+          var(--accent-navy) 100%
+        );
+        box-shadow: 0 4px 10px rgba(26, 86, 219, 0.4);
+      }
+      /* Content Area */
+
+      .content {
+        background: var(--card-bg);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        border: 1px solid var(--card-border);
+        margin-bottom: 30px;
+      }
+
+      .tab-content {
+        display: none;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+      /* Search and Filter */
+
+      .message-tools {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .search-box {
+        display: flex;
+        align-items: center;
+        background: rgba(10, 25, 47, 0.6);
+        border-radius: 8px;
+        padding: 0 15px;
+        flex: 1;
+        min-width: 250px;
+      }
+
+      .search-box i {
+        color: var(--accent-blue);
+        margin-right: 10px;
+      }
+
+      .search-box input {
+        background: transparent;
+        border: none;
+        padding: 12px 0;
+        color: #fff;
+        width: 100%;
+        outline: none;
+      }
+
+      .filter-select {
+        background: rgba(10, 25, 47, 0.6);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        padding: 0 15px;
+        color: #fff;
+        outline: none;
+        cursor: pointer;
+      }
+      /* Message List */
+
+      .message-list {
+        max-height: 500px;
+        overflow-y: auto;
+      }
+
+      .message-item {
+        background: rgba(10, 25, 47, 0.6);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+      }
+
+      .message-item.unread {
+        border-left-color: var(--accent-blue);
+        background: rgba(10, 25, 47, 0.8);
+      }
+
+      .message-item:hover {
+        transform: translateX(5px);
+        background: rgba(10, 25, 47, 0.9);
+      }
+
+      .message-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .message-sender {
+        font-weight: 600;
+        color: var(--primary-light);
+      }
+
+      .message-time {
+        color: var(--text-light);
+        font-size: 14px;
+      }
+
+      .message-subject {
+        font-weight: 600;
+        color: var(--accent-blue);
+        margin-bottom: 8px;
+      }
+
+      .message-preview {
+        color: var(--text-light);
+        font-size: 14px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-camp: 2;
+        -webkit-box-orient: vertical;
+      }
+
+      .message-tags {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .message-tag {
+        background: rgba(79, 172, 254, 0.2);
+        color: var(--accent-blue);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+      }
+      /* Message View */
+
+      .message-view {
+        background: rgba(10, 25, 47, 0.6);
+        border-radius: 12px;
+        padding: 25px;
+        margin-top: 20px;
+        display: none;
+      }
+
+      .message-view-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--card-border);
+      }
+
+      .message-view-subject {
+        font-size: 24px;
+        color: var(--primary-light);
+      }
+
+      .message-view-details {
+        display: flex;
+        gap: 20px;
+        color: var(--text-light);
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .message-view-body {
+        line-height: 1.6;
+        color: var(--text-light);
+        margin-bottom: 25px;
+      }
+
+      .message-view-attachments {
+        margin-top: 25px;
+      }
+
+      .attachments-title {
+        color: var(--accent-blue);
+        margin-bottom: 15px;
+        font-weight: 600;
+      }
+
+      .attachment-item {
+        display: flex;
+        align-items: center;
+        background: rgba(10, 25, 47, 0.8);
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+      }
+
+      .attachment-icon {
+        color: var(--accent-blue);
+        margin-right: 10px;
+        font-size: 20px;
+      }
+
+      .attachment-name {
+        color: var(--text-light);
+        flex: 1;
+      }
+
+      .attachment-download {
+        color: var(--accent-blue);
+        cursor: pointer;
+      }
+
+      .message-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+      }
+
+      .message-action-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        background: rgba(79, 172, 254, 0.2);
+        color: var(--accent-blue);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .message-action-btn:hover {
+        background: rgba(79, 172, 254, 0.3);
+      }
+
+      .message-action-btn.delete {
+        background: rgba(220, 53, 69, 0.2);
+        color: #dc3545;
+      }
+
+      .message-action-btn.delete:hover {
+        background: rgba(220, 53, 69, 0.3);
+      }
+      /* No Messages */
+
+      .no-messages {
+        text-align: center;
+        padding: 40px;
+        color: var(--text-light);
+      }
+
+      .no-messages i {
+        font-size: 50px;
+        margin-bottom: 20px;
+        color: var(--accent-blue);
+      }
+      /* Student Badge */
+
+      .student-badge {
+        background: linear-gradient(
+          135deg,
+          var(--accent-blue) 0%,
+          #00f2fe 100%
+        );
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        margin-left: 15px;
+        display: inline-block;
+      }
+      /* Animations */
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      /* Responsive Design */
+
+      @media (max-width: 768px) {
+        .message-tools {
+          flex-direction: column;
+        }
+        .search-box {
+          width: 100%;
+        }
+        .message-view-details {
+          flex-direction: column;
+          gap: 10px;
+        }
+        .message-actions {
+          flex-wrap: wrap;
+        }
+      }
+      /* Light mode adjustments */
+
+      body.light-mode .search-box,
+      body.light-mode .filter-select,
+      body.light-mode .message-item,
+      body.light-mode .message-view {
+        background: rgba(255, 255, 255, 0.8);
+        color: #0a192f;
+      }
+
+      body.light-mode .search-box input {
+        color: #0a192f;
+      }
+
+      body.light-mode .message-sender {
+        color: #0a192f;
+      }
+
+      body.light-mode .message-subject {
+        color: #1a56db;
+      }
+      /* --- Additional compact tweaks for new Lecturer tab --- */
+
+      .compose-form {
+        margin-top: 20px;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid var(--card-border);
+        background: rgba(10, 25, 47, 0.6);
+        color: #fff;
+      }
+
+      .compose-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        background: var(--accent-blue);
+        color: #fff;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .compose-btn:hover {
+        background: var(--accent-dark-blue);
+      }
+
+      body.light-mode .form-control {
+        background: rgba(255, 255, 255, 0.8);
+        color: #0a192f;
+      }
+    </style>
+  </head>
+
+  <body>
+  <script src="https://npmcdn.com/parse/dist/parse.min.js"></script>
+  <script>
+    // Init Parse
+    Parse.initialize(
+      "RsRgtWyv2C2JOsGHiRUekRvpxHydroqgkXQPNgIF",
+      "a3DTh7O4arY6RWdASLqKO3M4OuW32BokUcz1wyfL"
+    );
+    Parse.serverURL = "https://parseapi.back4app.com/";
+  </script>
+
+  <div class="container">
+    <div class="header">
+      <h1>Message Center</h1>
+      <button class="back-btn" onclick="goBack()">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="inbox">Inbox</div>
+      <div class="tab" data-tab="sent">Sent</div>
+      <div class="tab" data-tab="lecturer">Lecturer</div>
+    </div>
+
+    <div class="content">
+      <!-- Inbox -->
+      <div class="tab-content active" id="inbox-tab">
+        <div class="message-list" id="inbox-list"></div>
+        <div class="no-messages" id="no-inbox" style="display: none">
+          <i class="fas fa-inbox"></i>
+          <h3>No messages</h3>
+        </div>
+      </div>
+
+      <!-- Sent -->
+      <div class="tab-content" id="sent-tab">
+        <div class="message-list" id="sent-list"></div>
+        <div class="no-messages" id="no-sent" style="display: none">
+          <i class="fas fa-paper-plane"></i>
+          <h3>No sent messages</h3>
+        </div>
+      </div>
+
+      <!-- Lecturer (Compose) -->
+      <div class="tab-content" id="lecturer-tab">
+        <div class="compose-form">
+          <div class="form-group">
+            <label for="lecturer-select">Select Lecturer</label>
+            <select class="form-control" id="lecturer-select">
+              <option value="">Loading lecturers...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="lecturer-message">Message</label>
+            <textarea
+              class="form-control"
+              id="lecturer-message"
+              rows="5"
+            ></textarea>
+          </div>
+          <button class="compose-btn" id="send-lecturer">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message View -->
+    <div class="message-view" id="message-view"></div>
+  </div>
+
+  <script>
+    const Messages = Parse.Object.extend("Messages");
+    const User = Parse.Object.extend("_User");
+    let currentUser = null;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      currentUser = Parse.User.current();
+      if (!currentUser) {
+        alert("Please log in first.");
+        location.href = "login.html";
+        return;
+      }
+
+      // Tabs
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document
+            .querySelectorAll(".tab")
+            .forEach((t) => t.classList.remove("active"));
+          document
+            .querySelectorAll(".tab-content")
+            .forEach((c) => c.classList.remove("active"));
+          tab.classList.add("active");
+          document
+            .getElementById(`${tab.dataset.tab}-tab`)
+            .classList.add("active");
+          document.getElementById("message-view").style.display = "none";
+        });
+      });
+
+      // Load inbox + sent
+      loadInbox();
+      loadSent();
+
+      // Load lecturers (from cloud function)
+      loadLecturers();
+
+      // Send lecturer message
+      document
+        .getElementById("send-lecturer")
+        .addEventListener("click", sendLecturerMessage);
+    });
+
+    async function loadInbox() {
+      const q = new Parse.Query(Messages);
+      q.equalTo("receiver", currentUser);
+      q.include("sender");
+      q.descending("sent_at");
+      const results = await q.find();
+      const list = document.getElementById("inbox-list");
+      list.innerHTML = "";
+      document.getElementById("no-inbox").style.display = results.length
+        ? "none"
+        : "block";
+      results.forEach((msg) => list.appendChild(renderMessage(msg, "inbox")));
+    }
+
+    async function loadSent() {
+      const q = new Parse.Query(Messages);
+      q.equalTo("sender", currentUser);
+      q.include("receiver");
+      q.descending("sent_at");
+      const results = await q.find();
+      const list = document.getElementById("sent-list");
+      list.innerHTML = "";
+      document.getElementById("no-sent").style.display = results.length
+        ? "none"
+        : "block";
+      results.forEach((msg) => list.appendChild(renderMessage(msg, "sent")));
+    }
+
+    // ✅ Updated version using Cloud Function
+    async function loadLecturers() {
+      const select = document.getElementById("lecturer-select");
+      select.innerHTML = "<option value=''>Loading lecturers...</option>";
+
+      try {
+        const lecturers = await Parse.Cloud.run("getMyLecturers");
+
+        select.innerHTML = "<option value=''>Select Lecturer</option>";
+
+        if (lecturers.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "No lecturers found";
+          select.appendChild(opt);
+          return;
+        }
+
+        lecturers.forEach((l) => {
+          const opt = document.createElement("option");
+          opt.value = l.id;
+          opt.textContent = l.full_name;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        console.error("Error loading lecturers:", err);
+        select.innerHTML = "<option value=''>Error loading lecturers</option>";
+      }
+    }
+
+    function renderMessage(msg, type) {
+      const div = document.createElement("div");
+      div.className = "message-item";
+      div.innerHTML = `
+        <div class="message-header">
+          <div class="message-sender">${
+            type === "inbox"
+              ? msg.get("sender")?.get("full_name")
+              : "To: " + msg.get("receiver")?.get("full_name")
+          }</div>
+          <div class="message-time">${new Date(
+            msg.get("sent_at")
+          ).toLocaleString()}</div>
+        </div>
+        <div class="message-subject">${msg
+          .get("message_text")
+          .slice(0, 50)}...</div>
+      `;
+      div.addEventListener("click", () => viewMessage(msg));
+      return div;
+    }
+
+    function viewMessage(msg) {
+      const view = document.getElementById("message-view");
+      view.innerHTML = `
+        <div class="message-view-header">
+          <h2 class="message-view-subject">${msg
+            .get("sender")
+            ?.get("full_name")}</h2>
+          <div class="message-time">${new Date(
+            msg.get("sent_at")
+          ).toLocaleString()}</div>
+        </div>
+        <div class="message-view-details">
+          <div><strong>From:</strong> ${msg
+            .get("sender")
+            ?.get("full_name")}</div>
+          <div><strong>To:</strong> ${msg
+            .get("receiver")
+            ?.get("full_name")}</div>
+        </div>
+        <div class="message-view-body">${msg.get("message_text")}</div>
+      `;
+      view.style.display = "block";
+      if (!msg.get("is_read")) {
+        msg.set("is_read", true);
+        msg.save();
+      }
+    }
+
+    async function sendLecturerMessage() {
+      const select = document.getElementById("lecturer-select");
+      const text = document.getElementById("lecturer-message").value;
+      if (!select.value || !text)
+        return alert("Select a lecturer and enter a message");
+      const lecturer = new User();
+      lecturer.id = select.value;
+      const msg = new Messages();
+      msg.set("sender", currentUser);
+      msg.set("receiver", lecturer);
+      msg.set("message_text", text);
+      msg.set("sent_at", new Date());
+      msg.set("is_read", false);
+      await msg.save();
+      alert("Message sent!");
+      document.getElementById("lecturer-message").value = "";
+      loadSent();
+    }
+
+    function goBack() {
+      const currentTheme = document.body.classList.contains("light-mode")
+        ? "light"
+        : "dark";
+      localStorage.setItem("themePreference", currentTheme);
+      window.location.href = "student_dashboard.html";
+    }
+  </script>
+</body>
+</html>

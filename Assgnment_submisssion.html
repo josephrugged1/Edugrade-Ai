@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Course Submissions</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://npmcdn.com/parse/dist/parse.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      :root {
+        --primary-dark: #0a192f;
+        --secondary-dark: #122240;
+        --primary-light: #e6f7ff;
+        --accent-blue: #4facfe;
+        --accent-dark-blue: #1a56db;
+        --accent-navy: #0a4299;
+        --text-light: #a4cafe;
+        --card-bg: rgba(13, 33, 65, 0.7);
+        --card-border: rgba(255, 255, 255, 0.1);
+        --notification-badge: #e74c3c;
+        --success: #28a745;
+        --warning: #ffc107;
+        --danger: #dc3545;
+        --background: linear-gradient(
+          135deg,
+          var(--primary-dark) 0%,
+          var(--secondary-dark) 100%
+        );
+        --text-color: #fff;
+        --input-bg: rgba(10, 25, 47, 0.6);
+      }
+
+      body {
+        background: var(--background);
+        min-height: 100vh;
+        padding: 20px;
+        color: var(--text-color);
+        transition: all 0.3s ease;
+      }
+
+      body.light-mode {
+        --primary-dark: #e6f7ff;
+        --secondary-dark: #c3e6fc;
+        --primary-light: #0a192f;
+        --accent-blue: #1a56db;
+        --accent-dark-blue: #4facfe;
+        --text-light: #2c5282;
+        --card-bg: rgba(255, 255, 255, 0.9);
+        --card-border: rgba(0, 0, 0, 0.1);
+        --background: linear-gradient(135deg, #e6f7ff 0%, #c3e6fc 100%);
+        --text-color: #0a192f;
+        --input-bg: rgba(255, 255, 255, 0.8);
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+      /* Header */
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid rgba(79, 172, 254, 0.3);
+      }
+
+      .header h1 {
+        font-size: 32px;
+        background: linear-gradient(
+          to right,
+          var(--primary-light),
+          var(--accent-blue)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .back-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        background: var(--card-bg);
+        color: var(--accent-blue);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--card-border);
+      }
+
+      .back-btn:hover {
+        background: rgba(79, 172, 254, 0.2);
+      }
+      /* Filter Section */
+
+      .filter-section {
+        background: var(--card-bg);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--card-border);
+      }
+
+      .filter-title {
+        color: var(--accent-blue);
+        margin-bottom: 15px;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .filter-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .filter-group {
+        flex: 1;
+        min-width: 200px;
+      }
+
+      .filter-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-light);
+        font-weight: 500;
+      }
+
+      .filter-select,
+      .filter-input {
+        width: 100%;
+        padding: 10px 15px;
+        border-radius: 8px;
+        border: 1px solid var(--card-border);
+        background: var(--input-bg);
+        color: var(--text-color);
+        font-size: 16px;
+      }
+
+      .filter-select:focus,
+      .filter-input:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.2);
+      }
+      /* Course Grid */
+
+      .course-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+      }
+
+      .course-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--card-border);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .course-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        border-color: var(--accent-blue);
+      }
+
+      .course-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+      }
+
+      .course-title {
+        font-size: 20px;
+        color: var(--accent-blue);
+        margin-bottom: 5px;
+      }
+
+      .course-code {
+        color: var(--text-light);
+        font-size: 14px;
+      }
+
+      .course-status {
+        background: rgba(220, 53, 69, 0.2);
+        color: var(--danger);
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .assignment-list {
+        margin-bottom: 20px;
+        flex-grow: 1;
+      }
+
+      .assignment-item {
+        padding: 15px;
+        background: var(--input-bg);
+        border-radius: 10px;
+        margin-bottom: 15px;
+        border-left: 3px solid var(--warning);
+      }
+
+      .assignment-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .assignment-title {
+        font-size: 16px;
+        margin-bottom: 8px;
+        color: var(--primary-light);
+      }
+
+      .assignment-details {
+        display: flex;
+        justify-content: space-between;
+        color: var(--text-light);
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+
+      .assignment-due {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .assignment-points {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .assignment-countdown {
+        margin: 10px 0;
+        padding: 8px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 6px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .countdown-expired {
+        color: var(--danger);
+      }
+
+      .countdown-warning {
+        color: var(--warning);
+      }
+
+      .countdown-normal {
+        color: var(--success);
+      }
+
+      .assignment-actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .submit-btn {
+        padding: 8px 15px;
+        background: linear-gradient(
+          135deg,
+          var(--accent-dark-blue) 0%,
+          var(--accent-navy) 100%
+        );
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+      }
+
+      .submit-btn:hover:not(:disabled) {
+        opacity: 0.9;
+        transform: translateY(-2px);
+      }
+
+      .submit-btn:disabled {
+        background: rgba(128, 128, 128, 0.5);
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+
+      .submit-btn.submitted {
+        background: rgba(40, 167, 69, 0.8);
+      }
+
+      .no-results {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 40px;
+        background: var(--card-bg);
+        border-radius: 20px;
+        color: var(--text-light);
+        border: 1px solid var(--card-border);
+      }
+
+      .no-results i {
+        font-size: 50px;
+        margin-bottom: 15px;
+        color: var(--accent-blue);
+      }
+      /* Responsive Design */
+
+      @media (max-width: 768px) {
+        .header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 15px;
+        }
+        .filter-options {
+          flex-direction: column;
+        }
+        .course-grid {
+          grid-template-columns: 1fr;
+        }
+        .assignment-details {
+          flex-direction: column;
+          gap: 5px;
+        }
+      }
+      /* Modal Styles */
+
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        display: none;
+      }
+
+      .modal-content {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 30px;
+        width: 90%;
+        max-width: 600px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        border: 1px solid var(--card-border);
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--card-border);
+      }
+
+      .modal-title {
+        font-size: 24px;
+        color: var(--accent-blue);
+      }
+
+      .close-modal {
+        background: none;
+        border: none;
+        color: var(--text-light);
+        font-size: 24px;
+        cursor: pointer;
+      }
+
+      .modal-body {
+        margin-bottom: 20px;
+      }
+
+      .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .modal-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .modal-btn.primary {
+        background: linear-gradient(
+          135deg,
+          var(--accent-dark-blue) 0%,
+          var(--accent-navy) 100%
+        );
+        color: white;
+      }
+
+      .modal-btn.secondary {
+        background: rgba(79, 172, 254, 0.2);
+        color: var(--accent-blue);
+        border: 1px solid var(--accent-blue);
+      }
+      /* Form Elements */
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-light);
+        font-weight: 500;
+      }
+
+      .form-input,
+      .form-textarea {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid var(--card-border);
+        background: var(--input-bg);
+        color: var(--text-color);
+        font-size: 16px;
+      }
+
+      .form-input:focus,
+      .form-textarea:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.2);
+      }
+
+      .form-textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      .file-upload {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+        margin-top: 10px;
+        width: 100%;
+      }
+
+      .file-upload-input {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+      }
+
+      .file-upload-label {
+        padding: 12px;
+        background: rgba(79, 172, 254, 0.2);
+        color: var(--accent-blue);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        text-align: center;
+        border: 1px solid var(--card-border);
+      }
+
+      .file-upload-label:hover {
+        background: rgba(79, 172, 254, 0.3);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Assignment Submissions</h1>
+        <button class="back-btn" onclick="goBack()">
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+      </div>
+
+      <!-- Filter Section -->
+      <div class="filter-section">
+        <h2 class="filter-title">
+          <i class="fas fa-filter"></i> Filter Assignments
+        </h2>
+        <div class="filter-options">
+          <div class="filter-group">
+            <label class="filter-label">Course</label>
+            <select class="filter-select" id="course-filter">
+              <option value="all">All Courses</option>
+              <!-- Courses will be populated dynamically -->
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Due Date</label>
+            <select class="filter-select" id="due-date-filter">
+              <option value="all">Any Date</option>
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Search</label>
+            <input
+              type="text"
+              class="filter-input"
+              id="search-filter"
+              placeholder="Search assignments..."
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Course Grid -->
+      <div class="course-grid" id="course-grid">
+        <div class="loading">
+          <i class="fas fa-spinner fa-spin"></i> Loading courses and
+          assignments...
+        </div>
+      </div>
+    </div>
+
+    <!-- Submission Modal -->
+    <div class="modal" id="submission-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-assignment-title">
+            Submit Assignment
+          </h2>
+          <button class="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Assignment Details</label>
+            <div id="assignment-details">
+              <!-- Assignment details will be inserted here -->
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Question</label>
+            <div
+              id="assignment-question"
+              style="
+                padding: 15px;
+                background: var(--input-bg);
+                border-radius: 8px;
+              "
+            >
+              <!-- Assignment question will be inserted here -->
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Your Answer</label>
+            <textarea
+              class="form-textarea"
+              placeholder="Type your answer here..."
+              id="submission-text"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Or Upload File</label>
+            <div class="file-upload">
+              <input
+                type="file"
+                class="file-upload-input"
+                id="submission-file"
+              />
+              <label for="submission-file" class="file-upload-label">
+                <i class="fas fa-upload"></i> Choose File to Upload
+              </label>
+            </div>
+            <p
+              id="file-name"
+              style="
+                margin-top: 10px;
+                color: var(--text-light);
+                font-size: 14px;
+                text-align: center;
+              "
+            ></p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn secondary" id="cancel-submission">
+            Cancel
+          </button>
+          <button class="modal-btn primary" id="submit-assignment">
+            Submit Assignment
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Initialize Parse
+      Parse.initialize(
+        "RsRgtWyv2C2JOsGHiRUekRvpxHydroqgkXQPNgIF",
+        "a3DTh7O4arY6RWdASLqKO3M4OuW32BokUcz1wyfL"
+      );
+      Parse.serverURL = "https://parseapi.back4app.com/";
+
+      // Parse Classes
+      const Course = Parse.Object.extend("Courses");
+      const Assignment = Parse.Object.extend("Assignments");
+      const Submission = Parse.Object.extend("Submissions");
+      const User = Parse.Object.extend("_User");
+
+      // Global variables
+      let currentUser = null;
+      let courses = [];
+      let currentAssignment = null;
+      let countdownInterval = null;
+
+      // DOM elements
+      const courseGrid = document.getElementById("course-grid");
+
+      // Apply theme from localStorage (set by dashboard)
+      document.addEventListener("DOMContentLoaded", function () {
+        const savedTheme = localStorage.getItem("themePreference");
+        if (savedTheme === "light") {
+          document.body.classList.add("light-mode");
+        }
+
+        // Check if user is logged in
+        currentUser = Parse.User.current();
+        if (!currentUser) {
+          alert("Please log in to access course submissions");
+          window.location.href = "login.html";
+          return;
+        }
+
+        // Initialize the page
+        loadCoursesAndAssignments();
+
+        // Add event listeners to filters
+        document
+          .getElementById("course-filter")
+          .addEventListener("change", filterCourses);
+        document
+          .getElementById("due-date-filter")
+          .addEventListener("change", filterCourses);
+        document
+          .getElementById("search-filter")
+          .addEventListener("input", filterCourses);
+
+        // Modal event listeners
+        document
+          .getElementById("cancel-submission")
+          .addEventListener("click", closeModal);
+        document
+          .getElementById("submit-assignment")
+          .addEventListener("click", submitAssignmentHandler);
+        document
+          .getElementById("submission-file")
+          .addEventListener("change", updateFileName);
+
+        // Close modal when clicking the close button
+        document
+          .querySelector(".close-modal")
+          .addEventListener("click", closeModal);
+
+        // Close modal when clicking outside
+        document
+          .getElementById("submission-modal")
+          .addEventListener("click", function (e) {
+            if (e.target === this) {
+              closeModal();
+            }
+          });
+      });
+
+      // Load courses and assignments from database
+      async function loadCoursesAndAssignments() {
+        try {
+          // First, get all courses
+          const courseQuery = new Parse.Query(Course);
+          courseQuery.include("lecturer");
+          const courseResults = await courseQuery.find();
+
+          // Then, get all assignments
+          const assignmentQuery = new Parse.Query(Assignment);
+          assignmentQuery.include("course");
+          const assignmentResults = await assignmentQuery.find();
+
+          // Get submissions for current user
+          const submissionQuery = new Parse.Query(Submission);
+          submissionQuery.equalTo("student", currentUser);
+          submissionQuery.include("assignment");
+          const submissionResults = await submissionQuery.find();
+
+          // Create a map of submissions by assignment ID
+          const submissionsMap = {};
+          submissionResults.forEach((submission) => {
+            const assignment = submission.get("assignment");
+            if (assignment) {
+              submissionsMap[assignment.id] = submission;
+            }
+          });
+
+          // Structure the data
+          courses = courseResults.map((course) => {
+            const courseAssignments = assignmentResults
+              .filter((assignment) => assignment.get("course").id === course.id)
+              .map((assignment) => {
+                const submission = submissionsMap[assignment.id];
+                return {
+                  id: assignment.id,
+                  title: assignment.get("title"),
+                  description: assignment.get("description"),
+                  dueDate: assignment.get("due_date"),
+                  points: assignment.get("max_marks"),
+                  status: submission ? "submitted" : "unsubmitted",
+                  submissionId: submission ? submission.id : null,
+                };
+              });
+
+            return {
+              id: course.id,
+              code: course.get("course_code"),
+              name: course.get("title"),
+              lecturer: course.get("lecturer")
+                ? course.get("lecturer").get("full_name")
+                : "Unknown Lecturer",
+              assignments: courseAssignments,
+            };
+          });
+
+          // Populate course filter
+          const courseFilter = document.getElementById("course-filter");
+          courseFilter.innerHTML = '<option value="all">All Courses</option>';
+          courses.forEach((course) => {
+            const option = document.createElement("option");
+            option.value = course.code;
+            option.textContent = `${course.code} - ${course.name}`;
+            courseFilter.appendChild(option);
+          });
+
+          // Render courses
+          renderCourses(courses);
+
+          // Start countdown timer for all assignments
+          startCountdownTimers();
+        } catch (error) {
+          console.error("Error loading courses and assignments:", error);
+          courseGrid.innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error loading courses</h3>
+                        <p>Please try again later</p>
+                    </div>
+                `;
+        }
+      }
+
+      // Render courses to the grid
+      function renderCourses(coursesArray) {
+        courseGrid.innerHTML = "";
+
+        if (coursesArray.length === 0) {
+          courseGrid.innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No assignments found</h3>
+                        <p>Try adjusting your filters to see more results</p>
+                    </div>
+                `;
+          return;
+        }
+
+        coursesArray.forEach((course) => {
+          if (course.assignments.length > 0) {
+            const courseCard = document.createElement("div");
+            courseCard.className = "course-card";
+
+            courseCard.innerHTML = `
+                        <div class="course-header">
+                            <div>
+                                <h3 class="course-title">${course.name}</h3>
+                                <p class="course-code">${
+                                  course.code
+                                } - Lecturer: ${course.lecturer}</p>
+                            </div>
+                            <span class="course-status">${
+                              course.assignments.length
+                            } Assignment(s)</span>
+                        </div>
+                        <div class="assignment-list">
+                            ${course.assignments
+                              .map(
+                                (assignment) => `
+                                <div class="assignment-item" data-id="${
+                                  assignment.id
+                                }">
+                                    <h4 class="assignment-title">${
+                                      assignment.title
+                                    }</h4>
+                                    <div class="assignment-details">
+                                        <span class="assignment-due"><i class="far fa-calendar-alt"></i> Due: ${formatDate(
+                                          assignment.dueDate
+                                        )}</span>
+                                        <span class="assignment-points"><i class="fas fa-star"></i> ${
+                                          assignment.points
+                                        } points</span>
+                                    </div>
+                                    <div class="assignment-countdown" id="countdown-${
+                                      assignment.id
+                                    }" data-due="${assignment.dueDate}">
+                                        Calculating time...
+                                    </div>
+                                    <div class="assignment-actions">
+                                        <button class="submit-btn ${
+                                          assignment.status === "submitted"
+                                            ? "submitted"
+                                            : ""
+                                        }" data-id="${assignment.id}" ${
+                                  assignment.status === "submitted"
+                                    ? "disabled"
+                                    : ""
+                                }>
+                                            <i class="fas ${
+                                              assignment.status === "submitted"
+                                                ? "fa-check"
+                                                : "fa-paper-plane"
+                                            }"></i> 
+                                            ${
+                                              assignment.status === "submitted"
+                                                ? "Submitted"
+                                                : "Submit"
+                                            }
+                                        </button>
+                                    </div>
+                                </div>
+                            `
+                              )
+                              .join("")}
+                        </div>
+                    `;
+
+            courseGrid.appendChild(courseCard);
+          }
+        });
+
+        // Add event listeners to submit buttons
+        document.querySelectorAll(".submit-btn").forEach((button) => {
+          button.addEventListener("click", function () {
+            if (this.disabled) return;
+            const assignmentId = this.getAttribute("data-id");
+            openSubmissionModal(assignmentId);
+          });
+        });
+
+        // Update countdown timers
+        updateAllCountdowns();
+      }
+
+      // Start countdown timers for all assignments
+      function startCountdownTimers() {
+        // Clear any existing interval
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+        }
+
+        // Update countdowns every second
+        countdownInterval = setInterval(updateAllCountdowns, 1000);
+      }
+
+      // Update all countdown timers
+      function updateAllCountdowns() {
+        document
+          .querySelectorAll(".assignment-countdown")
+          .forEach((element) => {
+            const dueDate = new Date(element.getAttribute("data-due"));
+            updateCountdown(element, dueDate);
+          });
+      }
+
+      // Update individual countdown timer
+      function updateCountdown(element, dueDate) {
+        const now = new Date();
+        const timeRemaining = dueDate - now;
+        const assignmentId = element.id.replace("countdown-", "");
+        const button = document.querySelector(
+          `.submit-btn[data-id="${assignmentId}"]`
+        );
+
+        if (timeRemaining <= 0) {
+          // Time has expired
+          element.innerHTML =
+            '<span class="countdown-expired"><i class="fas fa-exclamation-circle"></i> Time Expired</span>';
+
+          // Disable the submit button
+          if (button && !button.classList.contains("submitted")) {
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-clock"></i> Expired';
+          }
+          return;
+        }
+
+        // Calculate time components
+        const days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
+        const hours = Math.floor(
+          (timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+        );
+        const minutes = Math.floor(
+          (timeRemaining % (1000 * 60 * 60)) / (1000 * 60)
+        );
+        const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+
+        // Determine warning level
+        let countdownClass = "countdown-normal";
+        if (days === 0 && hours < 24) {
+          countdownClass = "countdown-warning";
+        }
+        if (days === 0 && hours < 6) {
+          countdownClass = "countdown-expired";
+        }
+
+        // Update the countdown display
+        element.innerHTML = `
+                <span class="${countdownClass}">
+                    <i class="fas fa-clock"></i> 
+                    ${
+                      days > 0 ? `${days}d ` : ""
+                    }${hours}h ${minutes}m ${seconds}s
+                </span>
+            `;
+
+        // Make sure submitted assignments stay disabled
+        if (button && button.classList.contains("submitted")) {
+          button.disabled = true;
+        }
+      }
+
+      // Filter courses based on selected filters
+      function filterCourses() {
+        const courseValue = document.getElementById("course-filter").value;
+        const dueDateValue = document.getElementById("due-date-filter").value;
+        const searchValue = document
+          .getElementById("search-filter")
+          .value.toLowerCase();
+
+        const filteredCourses = courses
+          .map((course) => {
+            const filteredAssignments = course.assignments.filter(
+              (assignment) => {
+                // Filter by course
+                if (courseValue !== "all" && course.code !== courseValue) {
+                  return false;
+                }
+
+                // Filter by due date
+                if (dueDateValue !== "all") {
+                  const today = new Date();
+                  const dueDate = new Date(assignment.dueDate);
+                  const diffTime = dueDate - today;
+                  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                  if (dueDateValue === "today" && diffDays !== 0) {
+                    return false;
+                  } else if (
+                    dueDateValue === "week" &&
+                    (diffDays < 0 || diffDays > 7)
+                  ) {
+                    return false;
+                  } else if (
+                    dueDateValue === "month" &&
+                    (diffDays < 0 || diffDays > 30)
+                  ) {
+                    return false;
+                  }
+                }
+
+                // Filter by search term
+                if (
+                  searchValue &&
+                  !assignment.title.toLowerCase().includes(searchValue) &&
+                  !course.name.toLowerCase().includes(searchValue) &&
+                  !course.code.toLowerCase().includes(searchValue)
+                ) {
+                  return false;
+                }
+
+                return true;
+              }
+            );
+
+            return {
+              ...course,
+              assignments: filteredAssignments,
+            };
+          })
+          .filter((course) => course.assignments.length > 0);
+
+        renderCourses(filteredCourses);
+      }
+
+      // Open submission modal
+      function openSubmissionModal(assignmentId) {
+        // Find the assignment
+        for (const course of courses) {
+          for (const assignment of course.assignments) {
+            if (assignment.id == assignmentId) {
+              currentAssignment = {
+                ...assignment,
+                course: course.name,
+                courseCode: course.code,
+                lecturer: course.lecturer,
+              };
+              break;
+            }
+          }
+        }
+
+        if (!currentAssignment) return;
+
+        // Check if assignment is already submitted
+        if (currentAssignment.status === "submitted") {
+          alert("This assignment has already been submitted.");
+          return;
+        }
+
+        // Check if assignment is still open
+        const dueDate = new Date(currentAssignment.dueDate);
+        const now = new Date();
+        if (dueDate - now <= 0) {
+          alert(
+            "This assignment is no longer accepting submissions. The due date has passed."
+          );
+          return;
+        }
+
+        // Update modal content
+        document.getElementById(
+          "modal-assignment-title"
+        ).textContent = `Submit: ${currentAssignment.title}`;
+
+        document.getElementById("assignment-details").innerHTML = `
+                <p><strong>Course:</strong> ${currentAssignment.courseCode} - ${
+          currentAssignment.course
+        }</p>
+                <p><strong>Lecturer:</strong> ${currentAssignment.lecturer}</p>
+                <p><strong>Due Date:</strong> ${formatDate(
+                  currentAssignment.dueDate
+                )}</p>
+                <p><strong>Points:</strong> ${currentAssignment.points}</p>
+            `;
+
+        document.getElementById("assignment-question").innerHTML = `
+                <p>${
+                  currentAssignment.description ||
+                  "No specific question provided."
+                }</p>
+            `;
+
+        // Start countdown in modal
+        const modalCountdown = document.createElement("div");
+        modalCountdown.id = "modal-countdown";
+        modalCountdown.style.marginTop = "10px";
+        modalCountdown.style.padding = "8px";
+        modalCountdown.style.background = "rgba(0, 0, 0, 0.2)";
+        modalCountdown.style.borderRadius = "6px";
+        modalCountdown.style.textAlign = "center";
+        modalCountdown.style.fontWeight = "600";
+        modalCountdown.style.fontSize = "14px";
+        document.getElementById("assignment-details").appendChild(modalCountdown);
+
+        const modalCountdownInterval = setInterval(() => {
+          const now = new Date();
+          const timeRemaining = dueDate - now;
+
+          if (timeRemaining <= 0) {
+            modalCountdown.innerHTML =
+              '<span style="color: var(--danger);">Time Expired</span>';
+            clearInterval(modalCountdownInterval);
+            document.getElementById("submit-assignment").disabled = true;
+            return;
+          }
+
+          const days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
+          const hours = Math.floor(
+            (timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+          );
+          const minutes = Math.floor(
+            (timeRemaining % (1000 * 60 * 60)) / (1000 * 60)
+          );
+          const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+
+          modalCountdown.innerHTML = `<strong>Time Remaining:</strong> ${
+            days > 0 ? `${days}d ` : ""
+          }${hours}h ${minutes}m ${seconds}s`;
+        }, 1000);
+
+        // Reset form
+        document.getElementById("submission-text").value = "";
+        document.getElementById("submission-file").value = "";
+        document.getElementById("file-name").textContent = "";
+        document.getElementById("submit-assignment").disabled = false;
+
+        // Store the interval ID to clear it when modal closes
+        document
+          .getElementById("submission-modal")
+          .setAttribute("data-interval", modalCountdownInterval);
+
+        // Show modal
+        document.getElementById("submission-modal").style.display = "flex";
+      }
+
+      // Close modal
+      function closeModal() {
+        // Clear the modal countdown interval
+        const intervalId = document
+          .getElementById("submission-modal")
+          .getAttribute("data-interval");
+        if (intervalId) {
+          clearInterval(intervalId);
+        }
+
+        document.getElementById("submission-modal").style.display = "none";
+        currentAssignment = null;
+      }
+
+      // Update file name display
+      function updateFileName() {
+        const fileInput = document.getElementById("submission-file");
+        if (fileInput.files.length > 0) {
+          document.getElementById(
+            "file-name"
+          ).textContent = `Selected file: ${fileInput.files[0].name}`;
+        } else {
+          document.getElementById("file-name").textContent = "";
+        }
+      }
+
+      // Handle assignment submission with AI grading integration
+      async function submitAssignmentHandler() {
+        if (!currentAssignment) return;
+
+        const textSubmission = document
+          .getElementById("submission-text")
+          .value.trim();
+        const fileSubmission =
+          document.getElementById("submission-file").files.length > 0;
+
+        if (!textSubmission && !fileSubmission) {
+          alert("Please provide either a text submission or upload a file.");
+          return;
+        }
+
+        // Check if assignment is still open
+        const dueDate = new Date(currentAssignment.dueDate);
+        const now = new Date();
+        if (dueDate - now <= 0) {
+          alert(
+            "This assignment is no longer accepting submissions. The due date has passed."
+          );
+          closeModal();
+          return;
+        }
+
+        // Disable submit button to prevent double submission
+        const submitButton = document.getElementById("submit-assignment");
+        const originalText = submitButton.innerHTML;
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+        try {
+          // Handle file upload if present
+          let fileUrl = null;
+          if (fileSubmission) {
+            const fileInput = document.getElementById("submission-file");
+            const parseFile = new Parse.File(
+              fileInput.files[0].name,
+              fileInput.files[0]
+            );
+            await parseFile.save();
+            fileUrl = parseFile.url();
+          }
+
+          // Call the cloud function for submission and AI grading
+          const result = await Parse.Cloud.run("submitAssignment", {
+            assignmentId: currentAssignment.id,
+            answers: textSubmission,
+            fileUrl: fileUrl
+          });
+
+          alert(
+            `Assignment "${currentAssignment.title}" submitted successfully! Your submission will be graded automatically.`
+          );
+
+          // Immediately update the current assignment status locally
+          currentAssignment.status = "submitted";
+
+          // Update the button in the UI immediately
+          const assignmentButton = document.querySelector(
+            `.submit-btn[data-id="${currentAssignment.id}"]`
+          );
+          if (assignmentButton) {
+            assignmentButton.disabled = true;
+            assignmentButton.classList.add("submitted");
+            assignmentButton.innerHTML = '<i class="fas fa-check"></i> Submitted';
+          }
+
+          // Close the modal
+          closeModal();
+
+          // Reload the data to reflect all changes
+          setTimeout(() => {
+            loadCoursesAndAssignments();
+          }, 1000);
+
+        } catch (error) {
+          console.error("Error submitting assignment:", error);
+          alert("Error submitting assignment. Please try again.");
+          
+          // Re-enable submit button
+          submitButton.disabled = false;
+          submitButton.innerHTML = originalText;
+        }
+      }
+
+      // Format date for display
+      function formatDate(dateString) {
+        const date = new Date(dateString);
+        const options = {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        };
+        return date.toLocaleDateString(undefined, options);
+      }
+
+      // Go back to dashboard
+      function goBack() {
+        window.location.href = "student_dashboard.html";
+      }
+    </script>
+  </body>
+</html>

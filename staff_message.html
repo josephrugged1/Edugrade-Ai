@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Message Center</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://npmcdn.com/parse/dist/parse.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #0a192f 0%, #122240 100%);
+        min-height: 100vh;
+        padding: 20px;
+        color: #fff;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      /* Header */
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid rgba(79, 172, 254, 0.3);
+      }
+
+      .header h1 {
+        font-size: 32px;
+        background: linear-gradient(to right, #e6f7ff, #4facfe);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .back-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        background: rgba(13, 33, 65, 0.7);
+        color: #4facfe;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .back-btn:hover {
+        background: rgba(79, 172, 254, 0.2);
+      }
+      /* Tabs */
+
+      .tabs {
+        display: flex;
+        background: rgba(10, 25, 47, 0.8);
+        border-radius: 12px;
+        padding: 5px;
+        margin-bottom: 25px;
+      }
+
+      .tab {
+        flex: 1;
+        text-align: center;
+        padding: 15px;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+      }
+
+      .tab.active {
+        background: linear-gradient(135deg, #1a56db 0%, #0a4299 100%);
+        box-shadow: 0 4px 10px rgba(26, 86, 219, 0.4);
+      }
+      /* Content Area */
+
+      .content {
+        background: rgba(13, 33, 65, 0.7);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 30px;
+      }
+
+      .tab-content {
+        display: none;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+      /* Search and Filter */
+
+      .message-tools {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .search-box {
+        display: flex;
+        align-items: center;
+        background: rgba(10, 25, 47, 0.6);
+        border-radius: 8px;
+        padding: 0 15px;
+        flex: 1;
+        min-width: 250px;
+      }
+
+      .search-box i {
+        color: #4facfe;
+        margin-right: 10px;
+      }
+
+      .search-box input {
+        background: transparent;
+        border: none;
+        padding: 12px 0;
+        color: #fff;
+        width: 100%;
+        outline: none;
+      }
+
+      .filter-select {
+        background: rgba(10, 25, 47, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 0 15px;
+        color: #fff;
+        outline: none;
+        cursor: pointer;
+      }
+      /* Message List */
+
+      .message-list {
+        max-height: 500px;
+        overflow-y: auto;
+      }
+
+      .message-item {
+        background: rgba(10, 25, 47, 0.6);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+      }
+
+      .message-item.unread {
+        border-left-color: #4facfe;
+        background: rgba(10, 25, 47, 0.8);
+      }
+
+      .message-item:hover {
+        transform: translateX(5px);
+        background: rgba(10, 25, 47, 0.9);
+      }
+
+      .message-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .message-sender {
+        font-weight: 600;
+        color: #e6f7ff;
+      }
+
+      .message-time {
+        color: #a4cafe;
+        font-size: 14px;
+      }
+
+      .message-subject {
+        font-weight: 600;
+        color: #4facfe;
+        margin-bottom: 8px;
+      }
+
+      .message-preview {
+        color: #a4cafe;
+        font-size: 14px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+
+      .message-tags {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .message-tag {
+        background: rgba(79, 172, 254, 0.2);
+        color: #4facfe;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+      }
+      /* Message View */
+
+      .message-view {
+        background: rgba(10, 25, 47, 0.6);
+        border-radius: 12px;
+        padding: 25px;
+        margin-top: 20px;
+        display: none;
+      }
+
+      .message-view-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .message-view-subject {
+        font-size: 24px;
+        color: #e6f7ff;
+      }
+
+      .message-view-details {
+        display: flex;
+        gap: 20px;
+        color: #a4cafe;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .message-view-body {
+        line-height: 1.6;
+        color: #a4cafe;
+        margin-bottom: 25px;
+      }
+
+      .message-view-attachments {
+        margin-top: 25px;
+      }
+
+      .attachments-title {
+        color: #4facfe;
+        margin-bottom: 15px;
+        font-weight: 600;
+      }
+
+      .attachment-item {
+        display: flex;
+        align-items: center;
+        background: rgba(10, 25, 47, 0.8);
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+      }
+
+      .attachment-icon {
+        color: #4facfe;
+        margin-right: 10px;
+        font-size: 20px;
+      }
+
+      .attachment-name {
+        color: #a4cafe;
+        flex: 1;
+      }
+
+      .attachment-download {
+        color: #4facfe;
+        cursor: pointer;
+      }
+
+      .message-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+      }
+
+      .message-action-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        background: rgba(79, 172, 254, 0.2);
+        color: #4facfe;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .message-action-btn:hover {
+        background: rgba(79, 172, 254, 0.3);
+      }
+
+      .message-action-btn.delete {
+        background: rgba(220, 53, 69, 0.2);
+        color: #dc3545;
+      }
+
+      .message-action-btn.delete:hover {
+        background: rgba(220, 53, 69, 0.3);
+      }
+      /* No Messages */
+
+      .no-messages {
+        text-align: center;
+        padding: 40px;
+        color: #a4cafe;
+      }
+
+      .no-messages i {
+        font-size: 50px;
+        margin-bottom: 20px;
+        color: #4facfe;
+      }
+      /* Modal Styles */
+
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        display: none;
+      }
+
+      .modal-content {
+        background: rgba(13, 33, 65, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        width: 90%;
+        max-width: 600px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .modal-title {
+        font-size: 24px;
+        color: #e6f7ff;
+      }
+
+      .close-modal {
+        background: none;
+        border: none;
+        color: #a4cafe;
+        font-size: 24px;
+        cursor: pointer;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #a4cafe;
+      }
+
+      .form-control {
+        width: 100%;
+        background: rgba(10, 25, 47, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 12px 15px;
+        color: #fff;
+        outline: none;
+      }
+
+      .form-control:focus {
+        border-color: #4facfe;
+      }
+
+      textarea.form-control {
+        min-height: 150px;
+        resize: vertical;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .modal-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .modal-btn.primary {
+        background: linear-gradient(135deg, #1a56db 0%, #0a4299 100%);
+        color: white;
+      }
+
+      .modal-btn.secondary {
+        background: rgba(79, 172, 254, 0.2);
+        color: #4facfe;
+      }
+
+      .modal-btn:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+      }
+      /* Animations */
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      /* Responsive Design */
+
+      @media (max-width: 768px) {
+        .message-tools {
+          flex-direction: column;
+        }
+        .search-box {
+          width: 100%;
+        }
+        .message-view-details {
+          flex-direction: column;
+          gap: 10px;
+        }
+        .message-actions {
+          flex-wrap: wrap;
+        }
+        .modal-content {
+          padding: 20px;
+        }
+      }
+      /* Compose Message Styles */
+
+      .compose-form {
+        background: rgba(10, 25, 47, 0.6);
+        border-radius: 12px;
+        padding: 20px;
+      }
+
+      .recipient-type-selector {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .recipient-type-btn {
+        padding: 10px 15px;
+        border: 1px solid rgba(79, 172, 254, 0.3);
+        border-radius: 8px;
+        background: transparent;
+        color: #a4cafe;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .recipient-type-btn.active {
+        background: rgba(79, 172, 254, 0.2);
+        color: #4facfe;
+        border-color: #4facfe;
+      }
+
+      .recipient-selector {
+        margin-bottom: 20px;
+        display: none;
+      }
+
+      .recipient-selector.active {
+        display: block;
+      }
+
+      .student-selector {
+        max-height: 200px;
+        overflow-y: auto;
+        background: rgba(10, 25, 47, 0.8);
+        border-radius: 8px;
+        padding: 10px;
+        margin-top: 10px;
+      }
+
+      .student-item {
+        padding: 10px;
+        border-radius: 6px;
+        margin-bottom: 5px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .student-item:hover {
+        background: rgba(79, 172, 254, 0.1);
+      }
+
+      .student-item.selected {
+        background: rgba(79, 172, 254, 0.2);
+        border-left: 3px solid #4facfe;
+      }
+
+      .compose-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 20px;
+        color: #4facfe;
+      }
+
+      .loading i {
+        font-size: 24px;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Message Center</h1>
+        <button class="back-btn" onclick="goBack()">
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="inbox">Inbox</div>
+        <div class="tab" data-tab="sent">Sent</div>
+        <div class="tab" data-tab="compose">Compose</div>
+      </div>
+
+      <div class="content">
+        <!-- Inbox Tab -->
+        <div class="tab-content active" id="inbox-tab">
+          <div class="message-tools">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                placeholder="Search messages..."
+                id="inbox-search"
+              />
+            </div>
+            <select class="filter-select" id="inbox-filter">
+              <option>All Messages</option>
+              <option>Unread</option>
+              <option>Important</option>
+              <option>By Course</option>
+            </select>
+          </div>
+
+          <div class="message-list" id="inbox-list">
+            <div class="loading">
+              <i class="fas fa-spinner"></i> Loading messages...
+            </div>
+          </div>
+
+          <div class="message-view" id="message-view">
+            <div class="message-view-header">
+              <h2 class="message-view-subject" id="view-subject"></h2>
+              <div class="message-time" id="view-time"></div>
+            </div>
+
+            <div class="message-view-details">
+              <div><strong>From:</strong> <span id="view-from"></span></div>
+              <div><strong>To:</strong> <span id="view-to"></span></div>
+            </div>
+
+            <div class="message-view-body" id="view-body"></div>
+
+            <div
+              class="message-view-attachments"
+              id="view-attachments"
+              style="display: none"
+            >
+              <h3 class="attachments-title">Attachments</h3>
+              <div class="attachment-item">
+                <i class="fas fa-file-pdf attachment-icon"></i>
+                <div class="attachment-name">assignment_question.pdf</div>
+                <i class="fas fa-download attachment-download"></i>
+              </div>
+            </div>
+
+            <div class="message-actions">
+              <button class="message-action-btn" id="reply-btn">
+                <i class="fas fa-reply"></i> Reply
+              </button>
+              <button class="message-action-btn delete" id="delete-btn">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </div>
+          </div>
+
+          <div class="no-messages" id="no-inbox" style="display: none">
+            <i class="fas fa-inbox"></i>
+            <h3>No messages in your inbox</h3>
+            <p>All caught up! Your inbox is empty.</p>
+          </div>
+        </div>
+
+        <!-- Sent Tab -->
+        <div class="tab-content" id="sent-tab">
+          <div class="message-tools">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                placeholder="Search sent messages..."
+                id="sent-search"
+              />
+            </div>
+            <select class="filter-select" id="sent-filter">
+              <option>All Messages</option>
+              <option>By Course</option>
+              <option>This Week</option>
+              <option>This Month</option>
+            </select>
+          </div>
+
+          <div class="message-list" id="sent-list">
+            <div class="loading">
+              <i class="fas fa-spinner"></i> Loading messages...
+            </div>
+          </div>
+
+          <div class="no-messages" id="no-sent" style="display: none">
+            <i class="fas fa-paper-plane"></i>
+            <h3>No sent messages</h3>
+            <p>You haven't sent any messages yet.</p>
+          </div>
+        </div>
+
+        <!-- Compose Tab -->
+        <div class="tab-content" id="compose-tab">
+          <div class="compose-form">
+            <h2 class="message-view-subject">Compose New Message</h2>
+
+            <div class="form-group">
+              <label class="form-label">Recipient Type</label>
+              <div class="recipient-type-selector">
+                <button
+                  type="button"
+                  class="recipient-type-btn active"
+                  data-type="individual"
+                >
+                  Individual Student
+                </button>
+                <button
+                  type="button"
+                  class="recipient-type-btn"
+                  data-type="course"
+                >
+                  By Course
+                </button>
+                <button
+                  type="button"
+                  class="recipient-type-btn"
+                  data-type="department"
+                >
+                  By Department
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Subject</label>
+              <input
+                type="text"
+                class="form-control"
+                id="compose-subject"
+                placeholder="Message subject"
+              />
+            </div>
+
+            <div
+              class="form-group recipient-selector active"
+              id="individual-selector"
+            >
+              <label class="form-label">Select Student</label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Search for a student..."
+                id="student-search"
+              />
+              <div class="student-selector" id="student-list">
+                <div class="loading">
+                  <i class="fas fa-spinner"></i> Loading students...
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group recipient-selector" id="course-selector">
+              <label class="form-label">Select Course</label>
+              <select class="form-control" id="course-select">
+                <option value="">Select a course</option>
+                <!-- Courses will be populated dynamically -->
+              </select>
+            </div>
+
+            <div class="form-group recipient-selector" id="department-selector">
+              <label class="form-label">Select Department</label>
+              <select class="form-control" id="department-select">
+                <option value="">Select a department</option>
+                <option value="CS">Computer Science</option>
+                <option value="MATH">Mathematics</option>
+                <option value="PHYS">Physics</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Message</label>
+              <textarea
+                class="form-control"
+                id="compose-message"
+                placeholder="Type your message here..."
+                rows="6"
+              ></textarea>
+            </div>
+
+            <div class="compose-actions">
+              <button type="button" class="modal-btn secondary" id="draft-btn">
+                Save as Draft
+              </button>
+              <button type="button" class="modal-btn primary" id="send-btn">
+                Send Message
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reply Modal -->
+    <div class="modal-overlay" id="reply-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title">Reply to Message</h2>
+          <button class="close-modal" id="close-modal">&times;</button>
+        </div>
+        <form id="reply-form">
+          <div class="form-group">
+            <label for="reply-to">To</label>
+            <input type="text" id="reply-to" class="form-control" readonly />
+          </div>
+          <div class="form-group">
+            <label for="reply-subject">Subject</label>
+            <input
+              type="text"
+              id="reply-subject"
+              class="form-control"
+              readonly
+            />
+          </div>
+          <div class="form-group">
+            <label for="reply-message">Your Message</label>
+            <textarea
+              id="reply-message"
+              class="form-control"
+              placeholder="Type your reply here..."
+              required
+            ></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="modal-btn secondary" id="cancel-reply">
+              Cancel
+            </button>
+            <button type="submit" class="modal-btn primary">Send Reply</button>
+          </div>
+        </form>
+      </div>
+    </div>
+   <script>
+  // ===============================
+  // Initialize Parse
+  // ===============================
+  Parse.initialize(
+    "RsRgtWyv2C2JOsGHiRUekRvpxHydroqgkXQPNgIF",
+    "a3DTh7O4arY6RWdASLqKO3M4OuW32BokUcz1wyfL"
+  );
+  Parse.serverURL = "https://parseapi.back4app.com/";
+
+  let currentUser = Parse.User.current();
+
+  document.addEventListener("DOMContentLoaded", function () {
+    if (!currentUser) {
+      alert("You must be logged in to use messaging.");
+      return;
+    }
+
+    // Load initial data
+    loadInboxMessages();
+    loadSentMessages();
+    loadDepartments();
+    loadCourses();
+    loadStudents();
+
+    // Event listeners
+    document.getElementById("send-btn").addEventListener("click", sendMessage);
+
+    document.getElementById("delete-btn").addEventListener("click", function () {
+      const messageId = document
+        .getElementById("message-view")
+        .getAttribute("data-current-id");
+      if (messageId) {
+        deleteMessage(messageId);
+      }
+    });
+
+    // Filtering students by department/course
+    const deptSelect = document.getElementById("department-select");
+    const courseSelect = document.getElementById("course-select");
+
+    if (deptSelect) {
+      deptSelect.addEventListener("change", () => {
+        loadStudents(deptSelect.value, courseSelect?.value || "all");
+      });
+    }
+    if (courseSelect) {
+      courseSelect.addEventListener("change", () => {
+        loadStudents(deptSelect?.value || "all", courseSelect.value);
+      });
+    }
+  });
+
+  // ===============================
+  // Tab Switching Logic
+  // ===============================
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach((t) =>
+        t.classList.remove("active")
+      );
+      this.classList.add("active");
+
+      document.querySelectorAll(".tab-content").forEach((content) =>
+        content.classList.remove("active")
+      );
+
+      const selectedTab = this.getAttribute("data-tab");
+      document.getElementById(`${selectedTab}-tab`).classList.add("active");
+    });
+  });
+
+  // ===============================
+  // Recipient Type Switching
+  // ===============================
+  document.querySelectorAll(".recipient-type-btn").forEach((btn) => {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".recipient-type-btn").forEach((b) =>
+        b.classList.remove("active")
+      );
+      this.classList.add("active");
+
+      document.querySelectorAll(".recipient-selector").forEach((sel) =>
+        sel.classList.remove("active")
+      );
+
+      const type = this.getAttribute("data-type");
+      if (type === "individual") {
+        document.getElementById("individual-selector").classList.add("active");
+      } else if (type === "course") {
+        document.getElementById("course-selector").classList.add("active");
+      } else if (type === "department") {
+        document.getElementById("department-selector").classList.add("active");
+      }
+    });
+  });
+
+  // ===============================
+  // Load Departments
+  // ===============================
+  async function loadDepartments() {
+    try {
+      const results = await Parse.Cloud.run("getDepartments");
+      const deptSelect = document.getElementById("department-select");
+      if (!deptSelect) return;
+
+      deptSelect.innerHTML = `<option value="">Select Department</option>`;
+      results.forEach((d) => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = d.name;
+        deptSelect.appendChild(opt);
+      });
+    } catch (err) {
+      console.error("Departments error:", err);
+    }
+  }
+
+  // ===============================
+  // Load Courses
+  // ===============================
+  async function loadCourses() {
+    try {
+      const results = await Parse.Cloud.run("getCourses");
+      const courseSelect = document.getElementById("course-select");
+      if (!courseSelect) return;
+
+      courseSelect.innerHTML = `<option value="">Select Course</option>`;
+      results.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.course_code} - ${c.title}`;
+        courseSelect.appendChild(opt);
+      });
+    } catch (err) {
+      console.error("Courses error:", err);
+    }
+  }
+
+  // ===============================
+  // Load Students
+  // ===============================
+  async function loadStudents(departmentId = "all", courseId = "all") {
+    try {
+      const results = await Parse.Cloud.run("getStudents", {
+        departmentId,
+        courseId,
+      });
+
+      const studentList = document.getElementById("student-list");
+      if (!studentList) return;
+
+      studentList.innerHTML = "";
+      if (results.length === 0) {
+        studentList.innerHTML = "<p>No students found.</p>";
+        return;
+      }
+
+      results.forEach((s) => {
+        const item = document.createElement("div");
+        item.className = "student-item";
+        item.setAttribute("data-id", s.id);
+        item.textContent = `${s.full_name} (${s.matric_no || "N/A"})`;
+
+        item.addEventListener("click", () => {
+          document
+            .querySelectorAll(".student-item")
+            .forEach((el) => el.classList.remove("selected"));
+          item.classList.add("selected");
+        });
+
+        studentList.appendChild(item);
+      });
+    } catch (err) {
+      console.error("Students error:", err);
+    }
+  }
+
+  // ===============================
+  // Load inbox messages
+  // ===============================
+  async function loadInboxMessages() {
+    try {
+      const results = await Parse.Cloud.run("getInboxMessages");
+
+      const inboxList = document.getElementById("inbox-list");
+      inboxList.innerHTML = "";
+
+      if (results.length === 0) {
+        document.getElementById("no-inbox").style.display = "block";
+        return;
+      } else {
+        document.getElementById("no-inbox").style.display = "none";
+      }
+
+      results.forEach((msg) => {
+        const item = document.createElement("div");
+        item.className = "message-item";
+        item.setAttribute("data-id", msg.id);
+        item.innerHTML = `
+          <div><b>${msg.senderName}</b></div>
+          <div>${msg.message_text.substring(0, 50)}...</div>
+          <div class="message-time">${formatDate(msg.sent_at)}</div>
+        `;
+        item.addEventListener("click", () => viewMessage(msg));
+        inboxList.appendChild(item);
+      });
+    } catch (err) {
+      console.error("Inbox error:", err);
+    }
+  }
+
+  // ===============================
+  // Load sent messages
+  // ===============================
+  async function loadSentMessages() {
+    try {
+      const results = await Parse.Cloud.run("getSentMessages");
+
+      const sentList = document.getElementById("sent-list");
+      sentList.innerHTML = "";
+
+      if (results.length === 0) {
+        document.getElementById("no-sent").style.display = "block";
+        return;
+      } else {
+        document.getElementById("no-sent").style.display = "none";
+      }
+
+      results.forEach((msg) => {
+        const item = document.createElement("div");
+        item.className = "message-item";
+        item.setAttribute("data-id", msg.id);
+        item.innerHTML = `
+          <div><b>To: ${msg.receiverName}</b></div>
+          <div>${msg.message_text.substring(0, 50)}...</div>
+          <div class="message-time">${formatDate(msg.sent_at)}</div>
+        `;
+        item.addEventListener("click", () => viewMessage(msg));
+        sentList.appendChild(item);
+      });
+    } catch (err) {
+      console.error("Sent error:", err);
+    }
+  }
+
+  // ===============================
+  // Send a new message
+  // ===============================
+  async function sendMessage() {
+    const body = document.getElementById("compose-message").value;
+    if (!body) {
+      alert("Enter a message before sending.");
+      return;
+    }
+
+    const activeTypeBtn = document.querySelector(".recipient-type-btn.active");
+    const type = activeTypeBtn ? activeTypeBtn.getAttribute("data-type") : "individual";
+
+    try {
+      if (type === "individual") {
+        const receiverId = document
+          .querySelector(".student-item.selected")
+          ?.getAttribute("data-id");
+
+        if (!receiverId) {
+          alert("Select a student to send the message.");
+          return;
+        }
+
+        await Parse.Cloud.run("sendMessage", {
+          receiverId,
+          message_text: body,
+        });
+      } else if (type === "course") {
+        const courseId = document.getElementById("course-select").value;
+        if (!courseId) {
+          alert("Select a course first.");
+          return;
+        }
+
+        const students = await Parse.Cloud.run("getStudents", {
+          courseId,
+          departmentId: "all",
+        });
+
+        for (const s of students) {
+          await Parse.Cloud.run("sendMessage", {
+            receiverId: s.id,
+            message_text: body,
+          });
+        }
+      } else if (type === "department") {
+        const deptId = document.getElementById("department-select").value;
+        if (!deptId) {
+          alert("Select a department first.");
+          return;
+        }
+
+        const students = await Parse.Cloud.run("getStudents", {
+          departmentId: deptId,
+          courseId: "all",
+        });
+
+        for (const s of students) {
+          await Parse.Cloud.run("sendMessage", {
+            receiverId: s.id,
+            message_text: body,
+          });
+        }
+      }
+
+      alert("Message(s) sent!");
+      document.getElementById("compose-message").value = "";
+      loadSentMessages();
+    } catch (err) {
+      console.error("Send error:", err);
+      alert("Failed to send message. Please try again.");
+    }
+  }
+
+  // ===============================
+  // Delete a message
+  // ===============================
+  async function deleteMessage(messageId) {
+    if (!confirm("Are you sure you want to delete this message?")) return;
+
+    try {
+      await Parse.Cloud.run("deleteMessage", { messageId });
+
+      const messageItem = document.querySelector(
+        `.message-item[data-id="${messageId}"]`
+      );
+      if (messageItem) {
+        messageItem.remove();
+      }
+
+      document.getElementById("message-view").style.display = "none";
+      alert("Message deleted successfully!");
+    } catch (err) {
+      console.error("Delete error:", err);
+      alert("Failed to delete message.");
+    }
+  }
+
+  // ===============================
+  // View a message
+  // ===============================
+  function viewMessage(msg) {
+    document.getElementById("view-subject").textContent =
+      msg.subject || "Message";
+    document.getElementById("view-from").textContent = msg.senderName;
+    document.getElementById("view-to").textContent = msg.receiverName;
+    document.getElementById("view-body").textContent = msg.message_text;
+    document.getElementById("view-time").textContent = formatDate(msg.sent_at);
+
+    document
+      .getElementById("message-view")
+      .setAttribute("data-current-id", msg.id);
+    document.getElementById("message-view").style.display = "block";
+  }
+
+  // ===============================
+  // Format date
+  // ===============================
+  function formatDate(date) {
+    return new Date(date).toLocaleString();
+  }
+
+  // ===============================
+  // Reply Modal Logic (uses sendReply)
+  // ===============================
+  const replyModal = document.getElementById("reply-modal");
+  const replyBtn = document.getElementById("reply-btn");
+  const closeModalBtn = document.getElementById("close-modal");
+  const cancelReplyBtn = document.getElementById("cancel-reply");
+  const replyForm = document.getElementById("reply-form");
+
+  // Open modal
+  if (replyBtn) {
+    replyBtn.addEventListener("click", () => {
+      const from = document.getElementById("view-from").textContent;
+      const subject = document.getElementById("view-subject").textContent;
+
+      document.getElementById("reply-to").value = from;
+      document.getElementById("reply-subject").value = "Re: " + subject;
+
+      replyModal.style.display = "flex";
+    });
+  }
+
+  // Close modal
+  if (closeModalBtn) {
+    closeModalBtn.addEventListener("click", () => {
+      replyModal.style.display = "none";
+    });
+  }
+  if (cancelReplyBtn) {
+    cancelReplyBtn.addEventListener("click", () => {
+      replyModal.style.display = "none";
+    });
+  }
+
+  // Send reply (✅ now calls sendReply)
+  if (replyForm) {
+    replyForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const body = document.getElementById("reply-message").value;
+      if (!body.trim()) {
+        alert("Please enter a reply message.");
+        return;
+      }
+
+      try {
+        const messageId = document
+          .getElementById("message-view")
+          .getAttribute("data-current-id");
+
+        await Parse.Cloud.run("sendReply", {
+          originalMessageId: messageId,
+          message_text: body,
+        });
+
+        alert("Reply sent!");
+        replyForm.reset();
+        replyModal.style.display = "none";
+        loadSentMessages();
+      } catch (err) {
+        console.error("Reply error:", err);
+        alert("Failed to send reply. Try again.");
+      }
+    });
+  }
+</script>
+
+  </body>
+</html>
